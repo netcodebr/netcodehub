@@ -3,10 +3,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d18">
-<meta name="description" content="Central automática de aplicações e projetos NETCODE.">
-<title>NETCODE HUB | Central de Aplicações</title>
+<meta name="description" content="NETCODE HUB - Central de aplicações">
+<link rel="icon" href="data:,">
+<title>NETCODE HUB | Aplicações</title>
 
 <style>
 :root {
@@ -18,41 +19,34 @@
   --muted:#94a3b8;
   --blue:#3b82f6;
   --green:#22c55e;
-  --red:#ef4444;
   --yellow:#eab308;
 }
 
-* {
-  box-sizing:border-box;
-}
+* {box-sizing:border-box}
 
 body {
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:Inter,Arial,sans-serif;
+  font-family:Arial,sans-serif;
 }
 
 header {
   padding:20px 6%;
   border-bottom:1px solid var(--border);
   display:flex;
-  align-items:center;
   justify-content:space-between;
-  gap:15px;
+  align-items:center;
 }
 
 .brand {
-  font-size:22px;
+  font-size:23px;
   font-weight:900;
-  letter-spacing:1px;
 }
 
-.brand span {
-  color:var(--blue);
-}
+.brand span {color:var(--blue)}
 
-.header-status {
+.online {
   color:var(--green);
   font-size:12px;
   font-weight:bold;
@@ -64,48 +58,35 @@ main {
   padding:35px 5%;
 }
 
-.hero {
-  margin-bottom:30px;
-}
-
 .hero h1 {
-  font-size:clamp(28px,5vw,43px);
+  font-size:clamp(28px,5vw,42px);
   margin:0 0 10px;
 }
 
 .hero p {
   color:var(--muted);
   line-height:1.7;
-  max-width:700px;
 }
 
 .toolbar {
   display:flex;
-  flex-wrap:wrap;
   gap:10px;
-  margin:25px 0 15px;
+  flex-wrap:wrap;
+  margin:25px 0;
 }
 
-input,select,button {
-  border:1px solid var(--border);
-  border-radius:10px;
+input,button {
   padding:13px 15px;
+  border-radius:10px;
+  border:1px solid var(--border);
   font-size:14px;
 }
 
-input,select {
+input {
   background:var(--panel);
   color:white;
-  outline:none;
-}
-
-input:focus,select:focus {
-  border-color:var(--blue);
-}
-
-.toolbar input {
   flex:1;
-  min-width:180px;
+  min-width:200px;
 }
 
 button {
@@ -113,26 +94,11 @@ button {
   color:white;
   font-weight:bold;
   cursor:pointer;
-  transition:.2s;
 }
 
-button:hover {
-  filter:brightness(1.15);
-}
+button.secondary {background:var(--panel)}
 
-button:disabled {
-  opacity:.5;
-  cursor:wait;
-}
-
-.secondary {
-  background:var(--panel);
-}
-
-.search {
-  width:100%;
-  margin:10px 0 20px;
-}
+button:hover {filter:brightness(1.15)}
 
 .stats {
   display:grid;
@@ -144,13 +110,13 @@ button:disabled {
 .stat {
   background:var(--panel);
   border:1px solid var(--border);
+  border-radius:12px;
   padding:18px;
-  border-radius:13px;
 }
 
 .stat strong {
   display:block;
-  font-size:27px;
+  font-size:26px;
   margin-bottom:5px;
 }
 
@@ -159,44 +125,17 @@ button:disabled {
   font-size:12px;
 }
 
-.progress-area {
-  margin:20px 0;
-  display:none;
-}
-
-.progress-track {
-  width:100%;
-  height:7px;
-  background:#26334a;
-  border-radius:20px;
-  overflow:hidden;
-}
-
-.progress-bar {
-  width:0%;
-  height:100%;
-  background:var(--blue);
-  transition:width .2s;
-}
-
-.progress-text {
-  font-size:12px;
-  color:var(--muted);
-  margin-top:8px;
-}
-
 .section-title {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px;
   margin:30px 0 18px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
 }
 
 .section-title h2 {
-  font-size:21px;
   margin:0;
+  font-size:21px;
 }
 
 .grid {
@@ -210,10 +149,10 @@ button:disabled {
   border:1px solid var(--border);
   border-radius:15px;
   padding:18px;
-  transition:.2s;
-  min-width:0;
   display:flex;
   flex-direction:column;
+  min-width:0;
+  transition:.2s;
 }
 
 .card:hover {
@@ -221,49 +160,17 @@ button:disabled {
   border-color:var(--blue);
 }
 
-.card-top {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-
-.app-icon {
+.card-icon {
+  font-size:28px;
+  background:#263c68;
   width:48px;
   height:48px;
+  display:grid;
+  place-items:center;
   border-radius:12px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#263c68;
-  font-size:25px;
-  overflow:hidden;
-}
-
-.app-icon img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-
-.status {
-  font-size:10px;
-  font-weight:bold;
-}
-
-.status.ok {
-  color:var(--green);
-}
-
-.status.warning {
-  color:var(--yellow);
-}
-
-.status.error {
-  color:var(--red);
 }
 
 .card h3 {
-  margin:17px 0 7px;
   font-size:17px;
   text-transform:capitalize;
   overflow-wrap:anywhere;
@@ -276,50 +183,44 @@ button:disabled {
   overflow-wrap:anywhere;
 }
 
-.card .description {
-  min-height:38px;
+.tag {
+  display:inline-block;
+  background:#26334a;
+  color:#bfdbfe;
+  font-size:10px;
+  padding:6px 8px;
+  border-radius:20px;
+  width:max-content;
+  max-width:100%;
+  overflow-wrap:anywhere;
 }
 
 .card a {
-  display:block;
-  text-align:center;
-  padding:12px;
   background:#2563eb;
   color:white;
   text-decoration:none;
+  padding:12px;
   border-radius:9px;
+  text-align:center;
   font-size:12px;
   font-weight:bold;
   margin-top:auto;
 }
 
-.card a:hover {
-  background:#1d4ed8;
-}
-
-.tag {
-  display:inline-block;
-  font-size:10px;
-  background:#26334a;
-  color:#bfdbfe;
-  padding:5px 8px;
-  border-radius:20px;
-  margin-top:5px;
-  width:max-content;
-}
+.card a:hover {background:#1d4ed8}
 
 #message {
-  white-space:pre-wrap;
   color:var(--muted);
-  padding:15px 0;
+  white-space:pre-wrap;
   line-height:1.7;
   font-size:13px;
+  margin:15px 0;
 }
 
 .empty {
   border:1px dashed var(--border);
   border-radius:14px;
-  padding:35px 15px;
+  padding:35px;
   text-align:center;
   color:var(--muted);
   grid-column:1/-1;
@@ -334,28 +235,11 @@ footer {
   line-height:1.8;
 }
 
-@media(max-width:850px) {
-  .stats {
-    grid-template-columns:repeat(2,1fr);
-  }
-}
-
-@media(max-width:550px) {
-  header {
-    padding:18px;
-  }
-
-  main {
-    padding:25px 16px;
-  }
-
-  .stats {
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .toolbar button {
-    width:100%;
-  }
+@media(max-width:750px) {
+  .stats {grid-template-columns:repeat(2,1fr)}
+  header {padding:18px}
+  main {padding:25px 16px}
+  .toolbar button {width:100%}
 }
 </style>
 </head>
@@ -364,7 +248,7 @@ footer {
 
 <header>
   <div class="brand">NETCODE <span>HUB</span></div>
-  <div class="header-status">● CENTRAL ONLINE</div>
+  <div class="online">● CENTRAL ONLINE</div>
 </header>
 
 <main>
@@ -372,100 +256,77 @@ footer {
 <section class="hero">
   <h1>Ambiente de Aplicações</h1>
   <p>
-    Catálogo inteligente de ferramentas, aplicações e sistemas.
-    Descubra automaticamente os projetos publicados nos seus
-    repositórios GitHub.
+    Seu catálogo central de ferramentas, sistemas e aplicações Web.
+    Os projetos são identificados automaticamente nos repositórios.
   </p>
 </section>
 
 <div class="toolbar">
   <input
-    id="username"
-    value="netcodebr"
-    placeholder="Usuário GitHub"
+    id="search"
+    placeholder="Pesquisar aplicações..."
+    oninput="renderApps()"
   >
 
-  <button id="scanBtn" onclick="scanGitHub()">
+  <button onclick="loadCatalog()">
     ↻ Atualizar catálogo
   </button>
 
-  <button class="secondary" onclick="clearCatalog()">
-    Limpar
+  <button class="secondary" onclick="openScanner()">
+    Executar scanner
   </button>
 </div>
 
-<input
-  class="search"
-  id="search"
-  placeholder="Pesquisar por nome, projeto ou repositório..."
-  oninput="renderApps()"
->
-
 <div class="stats">
-
   <div class="stat">
     <strong id="repoCount">0</strong>
-    <span>Repositórios encontrados</span>
+    <span>Repositórios analisados</span>
   </div>
 
   <div class="stat">
     <strong id="appCount">0</strong>
-    <span>Aplicações identificadas</span>
+    <span>Aplicações encontradas</span>
   </div>
 
   <div class="stat">
-    <strong id="validCount">0</strong>
-    <span>Sites validados</span>
+    <strong id="pagesCount">0</strong>
+    <span>Pages configurados</span>
   </div>
 
   <div class="stat">
     <strong id="errorCount">0</strong>
-    <span>Falhas de validação</span>
-  </div>
-
-</div>
-
-<div class="progress-area" id="progressArea">
-  <div class="progress-track">
-    <div class="progress-bar" id="progressBar"></div>
-  </div>
-  <div class="progress-text" id="progressText">
-    Preparando scanner...
+    <span>Erros do scanner</span>
   </div>
 </div>
 
 <div class="section-title">
   <h2>Aplicações disponíveis</h2>
-  <span class="status ok" id="scannerStatus">AGUARDANDO</span>
+  <span id="status">AGUARDANDO</span>
 </div>
 
 <div id="message">
-  Clique em Atualizar catálogo para procurar seus projetos.
+  Carregando catálogo...
 </div>
 
 <div class="grid" id="apps">
-  <div class="empty">
-    <div style="font-size:35px">🌐</div>
-    Nenhuma aplicação carregada.
-  </div>
+  <div class="empty">Carregando...</div>
 </div>
 
 </main>
 
 <footer>
   NETCODE HUB<br>
-  Central de projetos e aplicações Web<br>
-  GitHub Pages • Scanner manual
+  Catálogo automático de aplicações<br>
+  GitHub Pages • GitHub Actions
 </footer>
 
 <script>
-const API = "https://api.github.com";
+const CATALOG_URL = "./catalog.json";
+
+const ACTIONS_URL =
+  "https://github.com/netcodebr/netcodehub/actions/workflows/scan.yml";
 
 let applications = [];
-let scanErrors = 0;
-let validSites = 0;
-let scannedRepos = 0;
-let totalRepos = 0;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -477,344 +338,51 @@ function escapeHTML(value) {
   })[c]);
 }
 
-async function githubFetch(url) {
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28"
-    }
-  });
-
-  if (!response.ok) {
-    const error = new Error(
-      "GitHub API HTTP " + response.status
-    );
-
-    error.status = response.status;
-    throw error;
-  }
-
-  return response.json();
-}
-
-function normalizePath(path) {
-  return (path || "").replace(/^\/+|\/+$/g, "");
-}
-
-function updateProgress() {
-  const percentage = totalRepos
-    ? Math.round(scannedRepos / totalRepos * 100)
-    : 0;
-
-  document.getElementById("progressBar").style.width =
-    percentage + "%";
-
-  document.getElementById("progressText").textContent =
-    `Analisando ${scannedRepos} de ${totalRepos} repositórios (${percentage}%)`;
-}
-
-function getCandidateBase(repo, pages) {
-  // Domínio padrão de repositório GitHub Pages.
-  const user = repo.owner.login;
-
-  if (pages && pages.html_url) {
-    return pages.html_url.replace(/\/+$/, "");
-  }
-
-  return `https://${user}.github.io/${repo.name}`;
-}
-
-async function getPagesConfiguration(repo) {
-  try {
-    return await githubFetch(
-      `${API}/repos/${repo.owner.login}/${repo.name}/pages`
-    );
-  } catch (error) {
-    // Um 404 não significa que o repositório não tenha
-    // arquivos HTML. Apenas não conseguimos consultar
-    // a configuração Pages pela API.
-    if (error.status === 404) return null;
-
-    throw error;
-  }
-}
-
-async function validateWebsite(url) {
-  // Não usamos HEAD porque alguns servidores não o aceitam.
-  // O GET em modo no-cors não permite ler o status HTTP.
-  // Por isso, validação real depende de resposta acessível.
-  try {
-    const response = await fetch(url, {
-      method: "GET",
-      mode: "cors",
-      cache: "no-store",
-      redirect: "follow"
-    });
-
-    return response.ok;
-  } catch (error) {
-    return null;
-  }
-}
-
-function makeURL(base, folder) {
-  const cleanBase = base.replace(/\/+$/, "");
-
-  const cleanFolder = folder
-    .split("/")
-    .filter(Boolean)
-    .map(encodeURIComponent)
-    .join("/");
-
-  return cleanFolder
-    ? `${cleanBase}/${cleanFolder}/`
-    : `${cleanBase}/`;
-}
-
-async function scanRepository(repo) {
-  try {
-    const pages = await getPagesConfiguration(repo);
-
-    const tree = await githubFetch(
-      `${API}/repos/${repo.owner.login}/${repo.name}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`
-    );
-
-    if (tree.truncated) {
-      console.warn(
-        "Árvore de arquivos incompleta:",
-        repo.full_name
-      );
-    }
-
-    // Se houver configuração Pages, utiliza a pasta indicada.
-    // Sem ela, usamos a raiz como hipótese, sem afirmar
-    // que o site está publicado.
-    const source = normalizePath(
-      pages?.source?.path || ""
-    );
-
-    const base = getCandidateBase(repo, pages);
-
-    const indexes = tree.tree.filter(file => {
-      if (file.type !== "blob") return false;
-
-      if (
-        !/^index\.html$/i.test(
-          file.path.split("/").pop()
-        )
-      ) return false;
-
-      if (source) {
-        return file.path === source + "/index.html" ||
-          file.path.startsWith(source + "/");
-      }
-
-      return true;
-    });
-
-    const results = [];
-
-    for (const file of indexes) {
-      let relative = file.path;
-
-      if (source) {
-        relative = file.path
-          .slice(source.length)
-          .replace(/^\/+/, "");
-      }
-
-      const folder = relative
-        .replace(/\/index\.html$/i, "")
-        .replace(/^index\.html$/i, "");
-
-      const parts = folder.split("/").filter(Boolean);
-
-      const name = parts.length
-        ? parts[parts.length - 1]
-        : repo.name;
-
-      const url = makeURL(base, folder);
-
-      // Não fazemos validações simultâneas ilimitadas.
-      // A resposta pode ser inconclusiva por CORS.
-      results.push({
-        name: name.replace(/[-_]/g, " "),
-        repo: repo.full_name,
-        description:
-          repo.description ||
-          "Projeto HTML encontrado no GitHub.",
-        url,
-        path: file.path,
-        icon: "🌐",
-        pagesConfigured: !!pages,
-        pagesStatus: pages?.status || "unknown",
-        validation: "pending",
-        updated: repo.updated_at
-      });
-    }
-
-    return results;
-
-  } catch (error) {
-    console.warn(
-      "Erro ao analisar " + repo.full_name,
-      error
-    );
-
-    scanErrors++;
-    return [];
-  }
-}
-
-async function scanGitHub() {
-  const username = document
-    .getElementById("username")
-    .value.trim();
-
-  if (!username) {
-    alert("Informe o usuário do GitHub.");
-    return;
-  }
-
-  const button = document.getElementById("scanBtn");
+async function loadCatalog() {
   const message = document.getElementById("message");
-  const status = document.getElementById("scannerStatus");
+  const status = document.getElementById("status");
 
-  button.disabled = true;
-  button.textContent = "Analisando...";
-
-  applications = [];
-  scanErrors = 0;
-  validSites = 0;
-  scannedRepos = 0;
-  totalRepos = 0;
-
-  document.getElementById("apps").innerHTML = "";
-  document.getElementById("repoCount").textContent = "0";
-  document.getElementById("appCount").textContent = "0";
-  document.getElementById("validCount").textContent = "0";
-  document.getElementById("errorCount").textContent = "0";
-
-  document.getElementById("progressArea").style.display =
-    "block";
-
-  status.textContent = "PESQUISANDO";
-
-  message.textContent =
-    "Consultando os repositórios públicos do GitHub...";
+  status.textContent = "CARREGANDO";
+  message.textContent = "Lendo catálogo publicado...";
 
   try {
-    const repositories = [];
-
-    let page = 1;
-
-    while (true) {
-      const batch = await githubFetch(
-        `${API}/users/${encodeURIComponent(username)}/repos?type=owner&per_page=100&page=${page}`
-      );
-
-      repositories.push(...batch);
-
-      if (batch.length < 100) break;
-
-      page++;
-    }
-
-    // Inclui todos os repositórios públicos não arquivados.
-    // Não depende exclusivamente de has_pages, pois a
-    // informação pode não refletir corretamente uma publicação.
-    const eligible = repositories.filter(repo =>
-      !repo.archived && !repo.disabled
+    const response = await fetch(
+      CATALOG_URL + "?t=" + Date.now(),
+      {cache:"no-store"}
     );
 
-    totalRepos = eligible.length;
+    if (!response.ok) {
+      throw new Error(
+        "Não foi possível encontrar catalog.json. HTTP " +
+        response.status
+      );
+    }
+
+    const data = await response.json();
+
+    applications = data.applications || [];
 
     document.getElementById("repoCount").textContent =
-      totalRepos;
-
-    updateProgress();
-
-    message.textContent =
-      `Foram encontrados ${totalRepos} repositórios públicos.\nIniciando análise...`;
-
-    const found = [];
-
-    let currentIndex = 0;
-
-    async function worker() {
-      while (currentIndex < eligible.length) {
-        const repo = eligible[currentIndex++];
-
-        const results = await scanRepository(repo);
-
-        found.push(...results);
-
-        scannedRepos++;
-
-        updateProgress();
-
-        message.textContent =
-          `Analisando: ${repo.full_name}\n` +
-          `${scannedRepos} de ${totalRepos} repositórios processados.\n` +
-          `${found.length} arquivos index.html encontrados.`;
-      }
-    }
-
-    await Promise.all([
-      worker(),
-      worker(),
-      worker()
-    ]);
-
-    // Remove endereços repetidos.
-    applications = [
-      ...new Map(
-        found.map(app => [app.url, app])
-      ).values()
-    ];
-
-    applications.sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-
-    // O GitHub Pages pode demorar para publicar.
-    // Não tratamos ausência de CORS como site offline.
-    // O status da configuração Pages fica disponível
-    // para distinguir projetos identificados.
-    applications.forEach(app => {
-      app.validation = app.pagesConfigured
-        ? "configured"
-        : "unconfirmed";
-    });
-
-    validSites = applications.filter(app =>
-      app.pagesConfigured
-    ).length;
+      data.repositoriesScanned ?? 0;
 
     document.getElementById("appCount").textContent =
-      applications.length;
+      data.applicationsFound ?? applications.length;
 
-    document.getElementById("validCount").textContent =
-      validSites;
+    document.getElementById("pagesCount").textContent =
+      applications.filter(a => a.pagesConfigured).length;
 
     document.getElementById("errorCount").textContent =
-      scanErrors;
+      data.errorsCount ?? 0;
 
-    document.getElementById("progressBar").style.width =
-      "100%";
-
-    document.getElementById("progressText").textContent =
-      "Análise concluída.";
-
-    status.textContent = "● CONCLUÍDO";
+    const date = data.generatedAt
+      ? new Date(data.generatedAt).toLocaleString("pt-BR")
+      : "Data não informada";
 
     message.textContent =
-      `Scanner concluído!\n\n` +
-      `Repositórios analisados: ${totalRepos}\n` +
-      `Arquivos index.html encontrados: ${applications.length}\n` +
-      `Pages configurado pela API: ${validSites}\n` +
-      `Falhas na leitura dos repositórios: ${scanErrors}\n\n` +
-      `Observação: Pages configurado não garante que cada subpasta esteja publicada.`;
+      "Catálogo carregado com sucesso.\n" +
+      "Última atualização: " + date;
+
+    status.textContent = "● ATUALIZADO";
 
     renderApps();
 
@@ -824,12 +392,8 @@ async function scanGitHub() {
     status.textContent = "ERRO";
 
     message.textContent =
-      "Não foi possível concluir o scanner.\n\n" +
       error.message +
-      "\n\nVerifique seu usuário e o limite da API do GitHub.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "↻ Atualizar catálogo";
+      "\n\nExecute o scanner pelo botão Executar scanner.";
   }
 }
 
@@ -851,78 +415,45 @@ function renderApps() {
   );
 
   if (!filtered.length) {
-    container.innerHTML = `
-      <div class="empty">
-        Nenhuma aplicação encontrada.
+    container.innerHTML =
+      '<div class="empty">Nenhuma aplicação encontrada.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(app => `
+    <article class="card">
+      <div class="card-icon">
+        ${escapeHTML(app.icon || "🌐")}
       </div>
-    `;
-    return;
-  }
 
-  container.innerHTML = filtered.map(app => {
-    const status = app.pagesConfigured
-      ? `<span class="status ok">● PAGES CONFIGURADO</span>`
-      : `<span class="status warning">● PUBLICAÇÃO NÃO CONFIRMADA</span>`;
+      <h3>${escapeHTML(app.name)}</h3>
 
-    return `
-      <article class="card">
+      <p>${escapeHTML(app.description)}</p>
 
-        <div class="card-top">
-          <div class="app-icon">${escapeHTML(app.icon)}</div>
-          ${status}
-        </div>
+      <span class="tag">${escapeHTML(app.repo)}</span>
 
-        <h3>${escapeHTML(app.name)}</h3>
+      <p>Pasta: ${escapeHTML(app.path)}</p>
 
-        <p class="description">
-          ${escapeHTML(app.description)}
-        </p>
-
-        <span class="tag">
-          ${escapeHTML(app.repo)}
-        </span>
-
-        <p>
-          Pasta: ${escapeHTML(app.path)}
-        </p>
-
-        <a
-          href="${escapeHTML(app.url)}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ABRIR APLICAÇÃO ↗
-        </a>
-
-      </article>
-    `;
-  }).join("");
+      <a
+        href="${escapeHTML(app.url)}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        ABRIR APLICAÇÃO ↗
+      </a>
+    </article>
+  `).join("");
 }
 
-function clearCatalog() {
-  if (!confirm("Deseja limpar os resultados desta pesquisa?")) {
-    return;
-  }
-
-  applications = [];
-
-  document.getElementById("apps").innerHTML = `
-    <div class="empty">
-      Catálogo limpo. Clique em atualizar para pesquisar novamente.
-    </div>
-  `;
-
-  document.getElementById("repoCount").textContent = "0";
-  document.getElementById("appCount").textContent = "0";
-  document.getElementById("validCount").textContent = "0";
-  document.getElementById("errorCount").textContent = "0";
-  document.getElementById("lastScan")?.textContent || "";
-  document.getElementById("message").textContent =
-    "Aguardando nova pesquisa.";
-
-  document.getElementById("scannerStatus").textContent =
-    "AGUARDANDO";
+function openScanner() {
+  window.open(
+    ACTIONS_URL,
+    "_blank",
+    "noopener,noreferrer"
+  );
 }
+
+loadCatalog();
 </script>
 
 </body>
