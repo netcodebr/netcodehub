@@ -1,239 +1,303 @@
 
-import os
 import json
-import urllib.request
+import os
+import time
 import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
-from urllib.parse import quote
 
-TOKEN = os.environ["GH_PUBLIC_TOKEN"]
-USERNAME = os.environ.get("GITHUB_USERNAME", "netcodebr")
+# ==========================================================
+# CONFIGURAÇÕES
+# ==========================================================
 
-API = "https://api.github.com"
+GITHUB_USER = "netcodebr"
+TOKEN = os.environ.get("GH_PUBLIC_TOKEN", "").strip()
+
+OUTPUT_FILE = "catalog.json"
+
+API_BASE = "https://api.github.com"
 
 HEADERS = {
     "Accept": "application/vnd.github+json",
-    "Authorization": f"Bearer {TOKEN}",
+    "User-Agent": "NETCODE-HUB-Scanner",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "NETCODE-HUB-Scanner"
 }
 
+if TOKEN:
+    HEADERS["Authorization"] = f"Bearer {TOKEN}"
 
-def request_json(url):
-    req = urllib.request.Request(url, headers=HEADERS)
 
-    try:
-        with urllib.request.urlopen(req, timeout=40) as response:
-            return json.loads(response.read().decode("utf-8"))
+# ==========================================================
+# REQUISIÇÕES À API
+# ==========================================================
 
-    except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", errors="replace")
-        raise RuntimeError(
-            f"GitHub API HTTP {error.code}: {body}"
-        )
+def request_json(url, retries=3):
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers=HEADERS)
 
+        try:
+            with urllib.request.urlopen(req, timeout=40) as response:
+                return json.loads(response.read().decode("utf-8"))
+
+        except urllib.error.HTTPError as error:
+            body = error.read().decode("utf-8", errors="replace")
+
+            if error.code == 404:
+                return None
+
+            if error.code in (403, 429):
+                remaining = error.headers.get("X-RateLimit-Remaining")
+                reset = error.headers.get("X-RateLimit-Reset")
+
+                if remaining == "0" and reset:
+                    wait_seconds = max(
+                        int(reset) - int(time.time()) + 2, 1
+                    )
+
+                    if attempt < retries - 1:
+                        print(
+                            f"Limite da API atingido. "
+                            f"Aguardando {wait_seconds} segundos..."
+                        )
+                        time.sleep(min(wait_seconds, 120))
+                        continue
+
+            raise RuntimeError(
+                f"GitHub API HTTP {error.code}: {body}"
+            )
+
+        except urllib.error.URLError as error:
+            if attempt < retries - 1:
+                time.sleep(3)
+                continue
+
+            raise RuntimeError(
+                f"Erro de conexão com GitHub: {error}"
+            )
+
+    return None
+
+
+# ==========================================================
+# BUSCAR TODOS OS REPOSITÓRIOS PÚBLICOS
+# ==========================================================
 
 def get_repositories():
+    print("\nBuscando repositórios públicos...")
+
     repositories = []
     page = 1
 
     while True:
         url = (
-            f"{API}/users/{quote(USERNAME)}/repos"
+            f"{API_BASE}/users/{GITHUB_USER}/repos"
             f"?type=owner&per_page=100&page={page}"
         )
 
         batch = request_json(url)
 
+        if not batch:
+            break
+
         repositories.extend(batch)
+
+        print(f"Página {page}: {len(batch)} repositórios")
 
         if len(batch) < 100:
             break
 
         page += 1
 
-    return [
+    # Excluir repositórios arquivados e privados
+    repositories = [
         repo for repo in repositories
-        if not repo.get("archived")
-        and not repo.get("disabled")
+        if not repo.get("private", True)
+        and not repo.get("archived", False)
     ]
 
+    print(f"Total de repositórios públicos: {len(repositories)}")
 
-def get_pages(repo):
-    url = (
-        f"{API}/repos/{USERNAME}/"
-        f"{repo['name']}/pages"
-    )
-
-    try:
-        return request_json(url)
-
-    except RuntimeError as error:
-        if "HTTP 404" in str(error):
-            return None
-        raise
+    return repositories
 
 
-def get_tree(repo):
-    branch = quote(repo["default_branch"], safe="")
+# ==========================================================
+# DESCOBRIR A URL DO GITHUB PAGES
+# ==========================================================
 
-    url = (
-        f"{API}/repos/{USERNAME}/"
-        f"{repo['name']}/git/trees/{branch}?recursive=1"
-    )
+def get_pages_url(repo):
+    owner = repo["owner"]["login"]
+    name = repo["name"]
 
-    return request_json(url)
+    # Primeiro tenta consultar a configuração do Pages
+    url = f"{API_BASE}/repos/{owner}/{name}/pages"
+    pages = request_json(url)
 
-
-def get_base_url(repo, pages):
     if pages and pages.get("html_url"):
-        return pages["html_url"].rstrip("/")
+        return pages["html_url"].rstrip("/") + "/"
 
-    if repo["name"].lower() == (
-        USERNAME.lower() + ".github.io"
-    ):
-        return f"https://{USERNAME}.github.io"
+    # Fallback para o endereço padrão do GitHub Pages
+    if name.lower() == f"{owner.lower()}.github.io":
+        return f"https://{owner}.github.io/"
 
-    return (
-        f"https://{USERNAME}.github.io/"
-        f"{repo['name']}"
+    return f"https://{owner}.github.io/{name}/"
+
+
+# ==========================================================
+# BUSCAR ARQUIVOS INDEX.HTML NA ÁRVORE DO REPOSITÓRIO
+# ==========================================================
+
+def get_repository_tree(repo):
+    owner = repo["owner"]["login"]
+    name = repo["name"]
+    branch = repo.get("default_branch") or "main"
+
+    encoded_branch = urllib.parse.quote(branch, safe="")
+
+    url = (
+        f"{API_BASE}/repos/{owner}/{name}"
+        f"/git/trees/{encoded_branch}?recursive=1"
     )
 
+    result = request_json(url)
 
-def make_url(base, folder):
-    folder = "/".join(
-        quote(part, safe="")
-        for part in folder.split("/")
-        if part
-    )
+    if not result:
+        return []
 
-    if folder:
-        return f"{base.rstrip('/')}/{folder}/"
+    if result.get("truncated"):
+        print(
+            f"Aviso: árvore de {name} foi truncada pela API."
+        )
 
-    return base.rstrip("/") + "/"
+    return result.get("tree", [])
 
+
+# ==========================================================
+# CONVERTER CAMINHO EM URL
+# ==========================================================
+
+def build_app_url(base_url, path):
+    directory = path.rsplit("/", 1)[0] if "/" in path else ""
+
+    if directory:
+        return base_url.rstrip("/") + "/" + directory + "/"
+
+    return base_url.rstrip("/") + "/"
+
+
+# ==========================================================
+# DESCOBRIR APLICAÇÕES
+# ==========================================================
 
 def scan_repository(repo):
-    print("Analisando:", repo["full_name"])
+    name = repo["name"]
+    owner = repo["owner"]["login"]
 
-    pages = get_pages(repo)
-    tree = get_tree(repo)
+    print(f"\nAnalisando: {owner}/{name}")
 
-    source = ""
+    base_url = get_pages_url(repo)
 
-    if pages:
-        source = (
-            pages.get("source", {}).get("path", "")
-            or ""
-        ).strip("/")
-
-    base = get_base_url(repo, pages)
+    tree = get_repository_tree(repo)
 
     applications = []
 
-    for item in tree.get("tree", []):
-
+    for item in tree:
         if item.get("type") != "blob":
             continue
 
         path = item.get("path", "")
 
-        if path.split("/")[-1].lower() != "index.html":
+        if path.lower().split("/")[-1] != "index.html":
             continue
 
-        if source:
-            if not (
-                path == source + "/index.html"
-                or path.startswith(source + "/")
-            ):
-                continue
+        # Ignorar arquivos dentro de diretórios ocultos
+        parts = path.split("/")
 
-            relative = path[len(source):].lstrip("/")
+        if any(part.startswith(".") for part in parts):
+            continue
 
-        else:
-            relative = path
+        app_url = build_app_url(base_url, path)
 
-        folder = relative.rsplit("/", 1)[0] if "/" in relative else ""
-
-        parts = [
-            part for part in folder.split("/")
-            if part
-        ]
-
-        name = parts[-1] if parts else repo["name"]
-
-        url = make_url(base, folder)
+        app_name = (
+            parts[-2] if len(parts) > 1
+            else name
+        )
 
         applications.append({
-            "name": name.replace("-", " ").replace("_", " ").title(),
-            "repo": repo["full_name"],
-            "description": (
-                repo.get("description")
-                or "Aplicação HTML encontrada no GitHub."
-            ),
-            "url": url,
+            "name": app_name,
+            "repository": name,
             "path": path,
-            "icon": "🌐",
-            "pagesConfigured": bool(pages),
-            "pagesStatus": (
-                pages.get("status", "unknown")
-                if pages else "unknown"
-            ),
-            "updated": repo.get("updated_at")
+            "url": app_url,
+            "description": repo.get("description") or "",
+            "updated_at": repo.get("updated_at"),
+            "icon": "",
         })
+
+        print(f"  Aplicação encontrada: {app_url}")
 
     return applications
 
 
+# ==========================================================
+# ELIMINAR DUPLICADOS
+# ==========================================================
+
+def remove_duplicates(applications):
+    unique = {}
+    for app in applications:
+        unique[app["url"]] = app
+
+    return sorted(
+        unique.values(),
+        key=lambda item: (
+            item["repository"].lower(),
+            item["path"].lower()
+        )
+    )
+
+
+# ==========================================================
+# EXECUÇÃO PRINCIPAL
+# ==========================================================
+
 def main():
-    print("Iniciando NETCODE HUB Scanner...")
+    print("========================================")
+    print("       NETCODE HUB SCANNER")
+    print("========================================")
+
+    if not TOKEN:
+        print(
+            "Aviso: token não encontrado. "
+            "Tentando usar API pública sem autenticação."
+        )
 
     repositories = get_repositories()
 
-    print("Repositórios:", len(repositories))
-
-    all_apps = []
-    errors = []
+    all_applications = []
 
     for repo in repositories:
         try:
-            apps = scan_repository(repo)
-            all_apps.extend(apps)
+            applications = scan_repository(repo)
+            all_applications.extend(applications)
 
         except Exception as error:
-            print("Erro:", repo["full_name"], str(error))
+            print(
+                f"Erro ao analisar {repo['name']}: {error}"
+            )
 
-            errors.append({
-                "repository": repo["full_name"],
-                "error": str(error)
-            })
-
-    # Elimina URLs duplicadas.
-    unique = {}
-
-    for app in all_apps:
-        unique[app["url"]] = app
+    all_applications = remove_duplicates(all_applications)
 
     catalog = {
-        "username": USERNAME,
-        "generatedAt": datetime.now(
+        "name": "NETCODE HUB",
+        "owner": GITHUB_USER,
+        "generated_at": datetime.now(
             timezone.utc
         ).isoformat(),
-        "repositoriesScanned": len(repositories),
-        "applicationsFound": len(unique),
-        "errorsCount": len(errors),
-        "applications": sorted(
-            unique.values(),
-            key=lambda item: item["name"].lower()
-        ),
-        "errors": errors
+        "total": len(all_applications),
+        "applications": all_applications,
     }
 
-    with open(
-        "catalog.json",
-        "w",
-        encoding="utf-8"
-    ) as file:
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as file:
         json.dump(
             catalog,
             file,
@@ -241,8 +305,12 @@ def main():
             indent=2
         )
 
-    print("Catálogo gerado:", len(unique), "aplicações")
-    print("Erros:", len(errors))
+    print("\n========================================")
+    print("       SCANNER FINALIZADO")
+    print("========================================")
+    print(f"Repositórios analisados: {len(repositories)}")
+    print(f"Aplicações encontradas: {len(all_applications)}")
+    print(f"Catálogo salvo em: {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
