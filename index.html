@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NETCODE HUB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:22px 6%;border-bottom:1px solid #26334a}
+.brand{font-size:22px;font-weight:bold}
+.brand span{color:#3b82f6}
+main{max-width:1300px;margin:auto;padding:35px 5%}
+h1{font-size:36px;margin-bottom:8px}
+.muted{color:#94a3b8;line-height:1.6}
+.toolbar{display:flex;gap:10px;margin:25px 0;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:14px;background:#111827;border:1px solid #26334a;border-radius:9px;color:white}
+button{padding:13px 18px;background:#2563eb;color:white;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
+.stat,.card{background:#111827;border:1px solid #26334a;border-radius:13px;padding:18px}
+.stat strong{display:block;font-size:25px}
+.stat span{color:#94a3b8;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.card{background:#151e30}
+.card h3{margin:12px 0 6px}
+.card p{font-size:12px;color:#94a3b8;overflow-wrap:anywhere}
+.card a{display:block;text-align:center;background:#2563eb;color:white;text-decoration:none;padding:12px;border-radius:8px;margin-top:15px;font-size:13px;font-weight:bold}
+.icon{font-size:28px}
+#message{white-space:pre-wrap;color:#94a3b8;line-height:1.6;margin:18px 0}
+footer{text-align:center;padding:30px;color:#94a3b8;border-top:1px solid #26334a;font-size:12px}
+@media(max-width:600px){.stats{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="brand">NETCODE <span>HUB</span></div></header>
+<main>
+<h1>Central de Aplicações</h1>
+<p class="muted">Seus projetos, ferramentas e sistemas em um único ambiente.</p>
+
+<div class="toolbar">
+<input id="user" value="netcodebr" placeholder="Usuário GitHub">
+<button id="scan" onclick="scan()">↻ Atualizar catálogo</button>
+</div>
+
+<input id="search" placeholder="Pesquisar aplicações..." oninput="render()" style="width:100%">
+
+<div class="stats">
+<div class="stat"><strong id="repos">0</strong><span>Repositórios Pages</span></div>
+<div class="stat"><strong id="total">0</strong><span>Aplicações encontradas</span></div>
+<div class="stat"><strong id="date">--</strong><span>Última atualização</span></div>
+</div>
+
+<div id="message">Clique em Atualizar catálogo para descobrir seus projetos.</div>
+<div class="grid" id="apps"></div>
+</main>
+<footer>NETCODE HUB · Catálogo automático · GitHub Pages</footer>
+
+<script>
+const API="https://api.github.com";
+let apps=[];
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function get(url){
+ const r=await fetch(url,{
+  headers:{
+   Accept:"application/vnd.github+json",
+   "X-GitHub-Api-Version":"2022-11-28"
+  }
+ });
+ if(!r.ok)throw Error("GitHub API: "+r.status);
+ return r.json();
+}
+
+async function scan(){
+ const btn=document.getElementById("scan");
+ const msg=document.getElementById("message");
+ const user=document.getElementById("user").value.trim();
+ if(!user)return alert("Informe o usuário GitHub.");
+
+ btn.disabled=true;
+ btn.textContent="Analisando...";
+ apps=[];
+ document.getElementById("apps").innerHTML="";
+ msg.textContent="Buscando repositórios...";
+
+ try{
+  let repositories=[];
+  for(let p=1;p<=10;p++){
+   const batch=await get(`${API}/users/${encodeURIComponent(user)}/repos?type=owner&per_page=100&page=${p}`);
+   repositories.push(...batch);
+   if(batch.length<100)break;
+  }
+
+  const eligible=repositories.filter(r=>r.has_pages&&!r.archived&&!r.disabled);
+  document.getElementById("repos").textContent=eligible.length;
+
+  let index=0;
+  let found=[];
+
+  async function worker(){
+   while(index<eligible.length){
+    const repo=eligible[index++];
+    msg.textContent=`Analisando ${repo.full_name}...`;
+    try{
+     const [pages,tree]=await Promise.all([
+      get(`${API}/repos/${repo.owner.login}/${repo.name}/pages`),
+      get(`${API}/repos/${repo.owner.login}/${repo.name}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`)
+     ]);
+
+     if(!pages.html_url)continue;
+     if(tree.truncated)console.warn("Árvore incompleta:",repo.name);
+
+     const source=(pages.source?.path||"").replace(/^\/+|\/+$/g,"");
+
+     const files=tree.tree.filter(f=>{
+      if(f.type!=="blob")return false;
+      if(!/^index\.html$/i.test(f.path.split("/").pop()))return false;
+      return !source||f.path===source+"/index.html"||f.path.startsWith(source+"/");
+     });
+
+     for(const file of files){
+      const relative=source?file.path.slice(source.length).replace(/^\/+/,""):file.path;
+      const folder=relative.replace(/\/index\.html$/i,"").replace(/^index\.html$/i,"");
+      const name=folder.split("/").filter(Boolean).pop()||repo.name;
+      const path=folder.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+      const base=pages.html_url.replace(/\/+$/,"");
+      found.push({
+       name:name.replace(/[-_]/g," "),
+       repo:repo.full_name,
+       path:file.path,
+       description:repo.description||"Projeto publicado no GitHub Pages.",
+       url:base+(path?"/"+path+"/":"/")
+      });
+     }
+    }catch(e){
+     console.warn(repo.name,e);
+    }
+   }
+  }
+
+  await Promise.all([worker(),worker(),worker()]);
+
+  apps=[...new Map(found.map(a=>[a.url,a])).values()];
+  apps.sort((a,b)=>a.name.localeCompare(b.name));
+
+  document.getElementById("total").textContent=apps.length;
+  document.getElementById("date").textContent=new Date().toLocaleTimeString("pt-BR");
+  msg.textContent=`Análise concluída!\n${eligible.length} repositórios com Pages.\n${apps.length} páginas com index.html encontradas.`;
+  render();
+ }catch(e){
+  msg.textContent="Erro: "+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="↻ Atualizar catálogo";
+ }
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=apps.filter(a=>(a.name+" "+a.repo+" "+a.description).toLowerCase().includes(q));
+ document.getElementById("apps").innerHTML=list.map(a=>`
+ <article class="card">
+ <div class="icon">🌐</div>
+ <h3>${safe(a.name)}</h3>
+ <p>${safe(a.description)}</p>
+ <p>${safe(a.repo)}<br>${safe(a.path)}</p>
+ <a href="${safe(a.url)}" target="_blank" rel="noopener noreferrer">ABRIR APLICAÇÃO ↗</a>
+ </article>`).join("");
+}
+</script>
+</body>
+</html>
