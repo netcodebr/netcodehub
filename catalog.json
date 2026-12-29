@@ -1,0 +1,170 @@
+{
+  "name": "NETCODE HUB",
+  "owner": "netcodebr",
+  "generated_at": "2026-12-29T23:54:46.130402+00:00",
+  "total": 18,
+  "applications": [
+    {
+      "name": "admin",
+      "repository": "burguer",
+      "path": "cardapio/admin/index.html",
+      "url": "https://netcodebr.github.io/burguer/cardapio/admin/",
+      "description": "",
+      "updated_at": "2026-12-20T01:14:38Z",
+      "icon": ""
+    },
+    {
+      "name": "cardapio",
+      "repository": "burguer",
+      "path": "cardapio/index.html",
+      "url": "https://netcodebr.github.io/burguer/cardapio/",
+      "description": "",
+      "updated_at": "2026-12-20T01:14:38Z",
+      "icon": ""
+    },
+    {
+      "name": "netcodehub",
+      "repository": "netcodehub",
+      "path": "index.html",
+      "url": "https://netcodebr.github.io/netcodehub/",
+      "description": "Central automática de projetos, ferramentas e aplicações Web hospedadas no GitHub Pages.",
+      "updated_at": "2026-12-29T23:27:02Z",
+      "icon": ""
+    },
+    {
+      "name": "ciclogps",
+      "repository": "online",
+      "path": "ciclogps/index.html",
+      "url": "https://netcodebr.github.io/online/ciclogps/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "conversorpdfpptx",
+      "repository": "online",
+      "path": "conversorpdfpptx/index.html",
+      "url": "https://netcodebr.github.io/online/conversorpdfpptx/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "GBA",
+      "repository": "online",
+      "path": "GBA/index.html",
+      "url": "https://netcodebr.github.io/online/GBA/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "iptv2026",
+      "repository": "online",
+      "path": "iptv2026/index.html",
+      "url": "https://netcodebr.github.io/online/iptv2026/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "radio4fm",
+      "repository": "online",
+      "path": "radio4fm/index.html",
+      "url": "https://netcodebr.github.io/online/radio4fm/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "radiofm",
+      "repository": "online",
+      "path": "radiofm/index.html",
+      "url": "https://netcodebr.github.io/online/radiofm/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "solbrasil",
+      "repository": "online",
+      "path": "solbrasil/index.html",
+      "url": "https://netcodebr.github.io/online/solbrasil/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "ciclogps",
+      "repository": "online",
+      "path": "teste/ciclogps/index.html",
+      "url": "https://netcodebr.github.io/online/teste/ciclogps/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "ciclogpsz",
+      "repository": "online",
+      "path": "teste/ciclogpsz/index.html",
+      "url": "https://netcodebr.github.io/online/teste/ciclogpsz/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "pwa",
+      "repository": "online",
+      "path": "teste/pwa/index.html",
+      "url": "https://netcodebr.github.io/online/teste/pwa/",
+      "description": "",
+      "updated_at": "2026-12-28T18:06:43Z",
+      "icon": ""
+    },
+    {
+      "name": "CLIMA",
+      "repository": "repositorio",
+      "path": "CLIMA/index.html",
+      "url": "https://netcodebr.github.io/repositorio/CLIMA/",
+      "description": "",
+      "updated_at": "2026-12-28T17:40:54Z",
+      "icon": ""
+    },
+    {
+      "name": "FIREBASE",
+      "repository": "repositorio",
+      "path": "FIREBASE/index.html",
+      "url": "https://netcodebr.github.io/repositorio/FIREBASE/",
+      "description": "",
+      "updated_at": "2026-12-28T17:40:54Z",
+      "icon": ""
+    },
+    {
+      "name": "ICONESPWA",
+      "repository": "repositorio",
+      "path": "ICONESPWA/index.html",
+      "url": "https://netcodebr.github.io/repositorio/ICONESPWA/",
+      "description": "",
+      "updated_at": "2026-12-28T17:40:54Z",
+      "icon": ""
+    },
+    {
+      "name": "PWA",
+      "repository": "repositorio",
+      "path": "PWA/index.html",
+      "url": "https://netcodebr.github.io/repositorio/PWA/",
+      "description": "",
+      "updated_at": "2026-12-28T17:40:54Z",
+      "icon": ""
+    },
+    {
+      "name": "storage",
+      "repository": "storage",
+      "path": "index.html",
+      "url": "https://netcodebr.github.io/storage/",
+      "description": "",
+      "updated_at": "2026-12-28T01:07:21Z",
+      "icon": ""
+    }
+  ]
+}
