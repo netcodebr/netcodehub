@@ -20,15 +20,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Instalar dependências
+        run: python -m pip install --upgrade pip
+
       - name: Executar scanner
         env:
           GH_PUBLIC_TOKEN: ${{ github.token }}
         run: python scripts/scan.py
 
-      - name: Atualizar catálogo no GitHub
+      - name: Salvar catálogo atualizado
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog.json
-          git commit -m "Atualizar catálogo de aplicações" || echo "Nenhuma alteração"
+          git commit -m "Atualizar catálogo NETCODE HUB" || echo "Sem alterações"
           git push
