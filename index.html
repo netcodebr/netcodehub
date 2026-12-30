@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
 <title>NETCODE HUB</title>
 
 <style>
@@ -247,6 +246,38 @@ footer {
   .logo { font-size: 21px; }
 }
 </style>
+  <!-- PWA-AUTO:HEAD:START -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#101827">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NETCODE HUB">
+  <meta name="description" content="Aplicativo web rápido, responsivo e instalável.">
+  <link rel="canonical" href="https://netcodebr.github.io/netcodehub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NETCODE HUB">
+  <meta property="og:description" content="Aplicativo web rápido, responsivo e instalável.">
+  <meta property="og:image" content="https://netcodebr.github.io/netcodehub/icons/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://netcodebr.github.io/netcodehub">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NETCODE HUB">
+  <meta name="twitter:description" content="Aplicativo web rápido, responsivo e instalável.">
+  <meta name="twitter:image" content="https://netcodebr.github.io/netcodehub/icons/og-image.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "NETCODE HUB",
+  "description": "Aplicativo web rápido, responsivo e instalável.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "url": "https://netcodebr.github.io/netcodehub"
+}
+  </script>
+  <!-- PWA-AUTO:HEAD:END -->
 </head>
 
 <body>
@@ -785,5 +816,149 @@ window.addEventListener("pagehide", () => {
 
 </script>
 
+  <!-- PWA-AUTO:SW:START -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('Falha ao registrar Service Worker:', err));
+      });
+    }
+    (function() {
+      var deferredPrompt = null;
+      var dismissed = sessionStorage.getItem('pwa_install_dismissed') === '1';
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+      var posMode = "auto";
+      var wrap = null;
+
+      window.instalarPWA = function() {
+        if (!deferredPrompt) return Promise.resolve(false);
+        deferredPrompt.prompt();
+        return deferredPrompt.userChoice.then(function(choice) {
+          deferredPrompt = null;
+          removeUI();
+          return choice.outcome === 'accepted';
+        });
+      };
+
+      function removeUI() {
+        if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        wrap = null;
+      }
+
+      function isInteractiveEl(el) {
+        if (!el || el === document.body || el === document.documentElement) return false;
+        if (wrap && wrap.contains(el)) return false;
+        var tag = (el.tagName || '').toLowerCase();
+        if (/^(button|a|input|select|textarea|header|footer|nav|iframe)$/.test(tag)) return true;
+        var cs = getComputedStyle(el);
+        return cs.position === 'fixed' || cs.position === 'sticky' || cs.cursor === 'pointer';
+      }
+
+      function applySmartPosition(el) {
+        if (posMode === 'top-banner') {
+          el.style.cssText += ';top:0;left:0;right:0;border-radius:0;justify-content:center;';
+          return;
+        }
+        var fixedMap = {
+          'bottom-right': { bottom: '16px', right: '16px' },
+          'bottom-left': { bottom: '16px', left: '16px' },
+          'top-right': { top: '16px', right: '16px' },
+          'top-left': { top: '16px', left: '16px' }
+        };
+        if (fixedMap[posMode]) {
+          el.style.top = ''; el.style.bottom = ''; el.style.left = ''; el.style.right = '';
+          Object.assign(el.style, fixedMap[posMode]);
+          return;
+        }
+        var bw = Math.max(el.offsetWidth || 160, 140);
+        var bh = Math.max(el.offsetHeight || 44, 42);
+        var vw = window.innerWidth, vh = window.innerHeight, pad = 16;
+        var cands = [
+          { bottom: pad, right: pad },
+          { bottom: pad, left: pad },
+          { top: pad, right: pad },
+          { top: pad, left: pad },
+          { bottom: 80, right: pad },
+          { bottom: 80, left: pad },
+          { top: 80, right: pad },
+          { top: 80, left: pad },
+          { bottom: pad, left: Math.max(pad, Math.round((vw - bw) / 2)) },
+          { top: pad, left: Math.max(pad, Math.round((vw - bw) / 2)) }
+        ];
+        var best = cands[0], bestScore = Infinity;
+        for (var i = 0; i < cands.length; i++) {
+          var c = cands[i];
+          var x0 = (c.left !== undefined ? c.left : vw - c.right - bw) - 8;
+          var y0 = (c.top !== undefined ? c.top : vh - c.bottom - bh) - 8;
+          var x1 = x0 + bw + 16, y1 = y0 + bh + 16, score = 0;
+          for (var gx = 0; gx < 5; gx++) {
+            for (var gy = 0; gy < 3; gy++) {
+              var px = Math.min(vw - 2, Math.max(2, x0 + ((x1 - x0) * gx) / 4));
+              var py = Math.min(vh - 2, Math.max(2, y0 + ((y1 - y0) * gy) / 2));
+              var stack = document.elementsFromPoint(px, py);
+              for (var k = 0; k < stack.length; k++) {
+                if (isInteractiveEl(stack[k])) { score++; break; }
+              }
+            }
+          }
+          if (score < bestScore) { bestScore = score; best = c; }
+          if (score === 0) break;
+        }
+        el.style.top = ''; el.style.bottom = ''; el.style.left = ''; el.style.right = '';
+        if (best.top !== undefined) el.style.top = best.top + 'px';
+        if (best.bottom !== undefined) el.style.bottom = best.bottom + 'px';
+        if (best.left !== undefined) el.style.left = best.left + 'px';
+        if (best.right !== undefined) el.style.right = best.right + 'px';
+      }
+
+      function showUI(iosMode) {
+        if (isStandalone || dismissed || posMode === 'custom') return;
+        removeUI();
+        wrap = document.createElement('div');
+        wrap.id = 'pwa-install-widget';
+        wrap.style.cssText = 'position:fixed;z-index:99999;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#101827;color:#ffffff;box-shadow:0 8px 24px rgba(0,0,0,.28);font:600 13px/1.2 system-ui,sans-serif;';
+        if (iosMode) {
+          var txt = document.createElement('span');
+          txt.textContent = 'No iPhone/iPad: toque em Compartilhar → Adicionar à Tela de Início';
+          wrap.appendChild(txt);
+        } else {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = "Instalar app";
+          btn.style.cssText = 'background:transparent;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;';
+          btn.addEventListener('click', window.instalarPWA);
+          wrap.appendChild(btn);
+        }
+        
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Fechar');
+        close.textContent = '×';
+        close.style.cssText = 'background:rgba(0,0,0,.18);border:none;color:inherit;width:22px;height:22px;border-radius:999px;cursor:pointer;font-size:15px;line-height:1;';
+        close.addEventListener('click', function() {
+          dismissed = true;
+          sessionStorage.setItem('pwa_install_dismissed', '1');
+          removeUI();
+        });
+        wrap.appendChild(close);
+        document.body.appendChild(wrap);
+        applySmartPosition(wrap);
+        setTimeout(function() { if (wrap) applySmartPosition(wrap); }, 400);
+        window.addEventListener('resize', function() { if (wrap) applySmartPosition(wrap); });
+      }
+
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('pwa:installable'));
+        showUI(false);
+      });
+      window.addEventListener('appinstalled', function() { deferredPrompt = null; removeUI(); });
+      if (isIOS && !isStandalone && !dismissed) { window.addEventListener('load', function() { setTimeout(function() { showUI(true); }, 1200); }); }
+    })();
+  </script>
+  <!-- PWA-AUTO:SW:END -->
 </body>
 </html>
